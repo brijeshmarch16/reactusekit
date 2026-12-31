@@ -20,15 +20,14 @@
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
     "clsx": "^2.1.1",
-    "fumadocs-core": "^16.20.6",
+    "fumadocs-core": "^17.0.8",
     "fumadocs-mdx": "^16.1.7",
-    "fumadocs-ui": "^16.20.6",
+    "fumadocs-ui": "^17.0.8",
     "lucide-react": "^1.97.0",
     "motion": "^15.0.3",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "shiki": "^4.8.3",
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {

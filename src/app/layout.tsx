@@ -29,7 +29,7 @@ export default function Layout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={inter.className} suppressHydrationWarning>
       <body className="flex min-h-screen flex-col">
-        <RootProvider>{children}</RootProvider>
+        <RootProvider theme={{ hotKey: false }}>{children}</RootProvider>
         <Analytics />
       </body>
     </html>

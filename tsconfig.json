@@ -17,7 +17,6 @@
     "types": ["node"],
     "noUncheckedSideEffectImports": false,
     "paths": {
-      "@/.source": ["./.source/server.ts"],
       "@/*": ["./src/*"]
     },
     "plugins": [

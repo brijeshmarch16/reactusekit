@@ -25,7 +25,7 @@
     "fumadocs-mdx": "^15.6.6",
     "fumadocs-ui": "^16.20.6",
     "lucide-react": "^1.97.0",
-    "motion": "^14.14.0",
+    "motion": "^15.0.3",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

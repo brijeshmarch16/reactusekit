@@ -55,13 +55,13 @@ function App() {
 
 ### Parameters
 
-| Parameter | Type                       | Description                        |
-| --------- | -------------------------- | ---------------------------------- |
-| `func`    | `(...args: any[]) => void` | The function to debounce           |
-| `delay`   | `number`                   | The debounce delay in milliseconds |
+| Parameter | Type                      | Description                        |
+| --------- | ------------------------- | ---------------------------------- |
+| `func`    | `(...args: Args) => void` | The function to debounce           |
+| `delay`   | `number`                  | The debounce delay in milliseconds |
 
 ### Returns
 
-| Name                | Type | Description                         |
-| ------------------- | ---- | ----------------------------------- |
-| `debouncedFunction` | `T`  | A debounced version of the function |
+| Name                | Type                      | Description                                                                 |
+| ------------------- | ------------------------- | --------------------------------------------------------------------------- |
+| `debouncedFunction` | `(...args: Args) => void` | A debounced version of the function. A pending call is cancelled on unmount |

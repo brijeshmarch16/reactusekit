@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react"
 
 /**
  * A custom hook that manages state synchronized with localStorage.
@@ -120,6 +126,30 @@ function writeLocalStorageValue<T>(
   }
 }
 
+/**
+ * Holds the current value for one key. Unlike React state, it can be read
+ * right after it is written, so consecutive functional updates add up.
+ */
+function createValueStore<T>(key: string, initial: T) {
+  let current = initial
+  const listeners = new Set<() => void>()
+
+  return {
+    key,
+    get: () => current,
+    set: (value: T) => {
+      current = value
+      listeners.forEach((listener) => listener())
+    },
+    subscribe: (listener: () => void) => {
+      listeners.add(listener)
+      return () => {
+        listeners.delete(listener)
+      }
+    },
+  }
+}
+
 export function useLocalStorage<T>(
   key: string,
   initialValue: T,
@@ -135,14 +165,30 @@ export function useLocalStorage<T>(
   } = options
 
   // Get the initial value from localStorage or use the provided initial value
-  const [storedValue, setStoredValue] = useState<T>(() => {
-    if (!initializeWithValue) {
-      return initialValue
-    }
-    return readLocalStorageValue(key, initialValue, serializer)
-  })
+  const createStore = () =>
+    createValueStore(
+      key,
+      initializeWithValue
+        ? readLocalStorageValue(key, initialValue, serializer)
+        : initialValue
+    )
 
-  // Return a wrapped version of useState's setter function that persists the new value to localStorage
+  const [store, setStore] = useState(createStore)
+
+  // Start over with the new entry when the key changes
+  if (store.key !== key) {
+    setStore(createStore())
+  }
+
+  // The server cannot read localStorage, so hydration uses the initial value
+  // and React switches to the stored value right after
+  const storedValue = useSyncExternalStore(
+    store.subscribe,
+    store.get,
+    () => initialValue
+  )
+
+  // Set the value and persist it to localStorage
   const setValue = useEventCallback((value: T | ((val: T) => T)) => {
     if (typeof window === "undefined") {
       console.warn(
@@ -153,13 +199,13 @@ export function useLocalStorage<T>(
 
     try {
       // Allow value to be a function so we have the same API as useState
-      const newValue = value instanceof Function ? value(storedValue) : value
+      const newValue = value instanceof Function ? value(store.get()) : value
 
       // Save to localStorage
       writeLocalStorageValue(key, newValue, serializer)
 
       // Save state
-      setStoredValue(newValue)
+      store.set(newValue)
 
       // Dispatch a custom event to notify other useLocalStorage hooks
       if (syncData) {
@@ -188,7 +234,7 @@ export function useLocalStorage<T>(
 
     try {
       window.localStorage.removeItem(key)
-      setStoredValue(initialValue)
+      store.set(initialValue)
 
       // Dispatch a custom event to notify other useLocalStorage hooks
       if (syncData) {
@@ -212,9 +258,9 @@ export function useLocalStorage<T>(
       if (e.key === key && e.newValue !== e.oldValue && syncData) {
         try {
           if (e.newValue === null) {
-            setStoredValue(initialValue)
+            store.set(initialValue)
           } else {
-            setStoredValue(serializer.read(e.newValue))
+            store.set(serializer.read(e.newValue))
           }
         } catch (error) {
           console.warn(`Error parsing localStorage key "${key}":`, error)
@@ -229,7 +275,7 @@ export function useLocalStorage<T>(
 
     const handleCustomEvent = (e: CustomEvent) => {
       if (e.detail?.key === key && e.detail?.newValue !== undefined) {
-        setStoredValue(e.detail.newValue)
+        store.set(e.detail.newValue)
       }
     }
 
@@ -239,7 +285,7 @@ export function useLocalStorage<T>(
         "local-storage",
         handleCustomEvent as EventListener
       )
-  }, [key, syncData])
+  }, [key, store, syncData])
 
   return [storedValue, setValue, removeValue]
 }

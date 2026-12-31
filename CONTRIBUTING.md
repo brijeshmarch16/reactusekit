@@ -83,6 +83,7 @@ pnpm dlx shadcn@latest add http://localhost:3000/r/[hooks/helper-name].json
 - Add new helpers to `src/registry/new-york/lib/`.
 - Update or add documentation in `content/docs/`.
 - If you add a new hook/helper, update `registry.json`.
+- Run `pnpm registry:build` and commit the updated files in `public/r/`.
 
 ---
 

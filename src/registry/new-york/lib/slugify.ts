@@ -22,6 +22,11 @@ export function slugify(
     return ""
   }
 
+  // The separator can be any string, so escape it before using it in a RegExp,
+  // and insert it with a function so that "$" is not treated as a pattern.
+  const escaped = separator.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+  const insertSeparator = () => separator
+
   let slug = text.toString()
 
   // Convert to lowercase if specified
@@ -34,18 +39,19 @@ export function slugify(
 
   if (strict) {
     // Strict mode: only keep alphanumeric characters and separators
-    slug = slug.replace(/[^a-zA-Z0-9]/g, separator)
+    slug = slug.replace(/[^a-zA-Z0-9]/g, insertSeparator)
   } else {
     // Standard mode: replace spaces and special characters
     slug = slug
       .replace(/[^\w\s-]/g, "") // Remove special characters except word chars, spaces, and hyphens
-      .replace(/[\s_-]+/g, separator) // Replace spaces, underscores, and multiple hyphens with separator
+      .replace(/[\s_-]+/g, insertSeparator) // Replace spaces, underscores, and multiple hyphens with separator
   }
 
-  // Remove leading/trailing separators and collapse multiple separators
-  slug = slug
-    .replace(new RegExp(`^${separator}+|${separator}+$`, "g"), "") // Remove leading/trailing separators
-    .replace(new RegExp(`${separator}+`, "g"), separator) // Collapse multiple separators
+  if (separator) {
+    slug = slug
+      .replace(new RegExp(`^(?:${escaped})+|(?:${escaped})+$`, "g"), "") // Remove leading/trailing separators
+      .replace(new RegExp(`(?:${escaped})+`, "g"), insertSeparator) // Collapse multiple separators
+  }
 
   return slug
 }

@@ -21,10 +21,7 @@ export const metadata: Metadata = createMetadata({
     canonical: "/",
   },
   verification: {
-    google: [
-      "ECDucOQdERyOKZRKFJg2lfebeUMOyRJ_7AajhOTGvgo",
-      "IPLMML0Sm2fu2QTbUNgsZJ5sdLjRzn73epsKSldaC1U",
-    ],
+    google: "IPLMML0Sm2fu2QTbUNgsZJ5sdLjRzn73epsKSldaC1U",
   },
 })
 
